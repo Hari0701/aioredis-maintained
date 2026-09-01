@@ -11,7 +11,15 @@ class ConnectionError(RedisError):
     pass
 
 
-class TimeoutError(asyncio.TimeoutError, builtins.TimeoutError, RedisError):
+# Since Python 3.11 asyncio.TimeoutError is the built-in TimeoutError, and a
+# class can't list the same base twice
+if asyncio.TimeoutError is builtins.TimeoutError:
+    _timeout_bases = (builtins.TimeoutError, RedisError)
+else:
+    _timeout_bases = (asyncio.TimeoutError, builtins.TimeoutError, RedisError)
+
+
+class TimeoutError(*_timeout_bases):
     pass
 
 
