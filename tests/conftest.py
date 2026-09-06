@@ -1,7 +1,7 @@
 import argparse
 import asyncio
 import random
-from distutils.version import StrictVersion
+import re
 from typing import Callable, TypeVar
 from urllib.parse import urlparse
 
@@ -22,6 +22,10 @@ from .compat import mock
 # constant for skip_if decorators as a placeholder until 6.0.0 is officially
 # released
 REDIS_6_VERSION = "5.9.0"
+
+def _version_tuple(version):
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
 
 REDIS_INFO = {}
 default_redis_url = "redis://localhost:6379/9"
@@ -117,13 +121,13 @@ def pytest_sessionstart(session):
 
 def skip_if_server_version_lt(min_version: str) -> _TestDecorator:
     redis_version = REDIS_INFO["version"]
-    check = StrictVersion(redis_version) < StrictVersion(min_version)
+    check = _version_tuple(redis_version) < _version_tuple(min_version)
     return pytest.mark.skipif(check, reason=f"Redis version required >= {min_version}")
 
 
 def skip_if_server_version_gte(min_version: str) -> _TestDecorator:
     redis_version = REDIS_INFO["version"]
-    check = StrictVersion(redis_version) >= StrictVersion(min_version)
+    check = _version_tuple(redis_version) >= _version_tuple(min_version)
     return pytest.mark.skipif(check, reason=f"Redis version required < {min_version}")
 
 
@@ -301,7 +305,7 @@ async def wait_for_command(client: aioredis.Redis, monitor: Monitor, command: st
     # if we find a command with our key before the command we're waiting
     # for, something went wrong
     redis_version = REDIS_INFO["version"]
-    if StrictVersion(redis_version) >= StrictVersion("5.0.0"):
+    if _version_tuple(redis_version) >= _version_tuple("5.0.0"):
         id_str = str(await client.client_id())
     else:
         id_str = "%08x" % random.randrange(2**32)

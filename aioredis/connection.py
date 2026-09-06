@@ -4,11 +4,11 @@ import errno
 import inspect
 import io
 import os
+import re
 import socket
 import ssl
 import threading
 import warnings
-from distutils.version import StrictVersion
 from itertools import chain
 from types import MappingProxyType
 from typing import (
@@ -58,6 +58,10 @@ NONBLOCKING_EXCEPTION_ERROR_NUMBERS = {
 
 NONBLOCKING_EXCEPTIONS = tuple(NONBLOCKING_EXCEPTION_ERROR_NUMBERS.keys())
 
+def _version_tuple(version):
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
+
 try:
     import hiredis
 
@@ -65,8 +69,7 @@ except (ImportError, ModuleNotFoundError):
     HIREDIS_AVAILABLE = False
 else:
     HIREDIS_AVAILABLE = True
-    hiredis_version = StrictVersion(hiredis.__version__)
-    if hiredis_version < StrictVersion("1.0.0"):
+    if _version_tuple(hiredis.__version__) < (1, 0, 0):
         warnings.warn(
             "aioredis supports hiredis @ 1.0.0 or higher. "
             f"You have hiredis @ {hiredis.__version__}. "
