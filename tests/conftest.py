@@ -112,7 +112,9 @@ def pytest_sessionstart(session):
             ) from e
 
     redis_url = session.config.getoption("--redis-url")
-    info = asyncio.get_event_loop().run_until_complete(_get_info(redis_url))
+    loop = asyncio.new_event_loop()
+    info = loop.run_until_complete(_get_info(redis_url))
+    loop.close()
     version = info["redis_version"]
     arch_bits = info["arch_bits"]
     REDIS_INFO["version"] = version
