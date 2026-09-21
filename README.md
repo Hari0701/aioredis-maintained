@@ -1,3 +1,41 @@
+# aioredis-maintained
+
+A drop-in replacement for [aioredis](https://github.com/aio-libs-abandoned/aioredis-py) that works on current Python.
+
+aioredis 2.0.1 fails on import on Python 3.11+ with `TypeError: duplicate base class TimeoutError`, and on 3.12+ with `No module named 'distutils'`. This doesn't.
+
+```bash
+pip uninstall aioredis
+pip install aioredis-maintained
+```
+
+Your code stays the same: you still `import aioredis`.
+
+## Should you use this?
+
+The aioredis project is archived; its code now lives in [redis-py](https://github.com/redis/redis-py) as `redis.asyncio`. **If you can change your code, use that instead.** This package is for code you can't change, such as a library that still imports `aioredis`.
+
+Packages that depend on `aioredis` will still install the original. Both use the same `aioredis` folder, so keep only one. With uv:
+
+```toml
+[project]
+dependencies = ["aioredis-maintained"]
+
+[tool.uv]
+override-dependencies = ["aioredis; sys_platform == 'never'"]
+```
+
+## What changed
+
+- Fixed `TimeoutError` on Python 3.11+.
+- Removed the use of `distutils`.
+- Includes the changes made in aioredis after 2.0.1 that were never released, such as async pub/sub handlers and `auto_close_connection_pool`.
+- Supports Python 3.8 to 3.14.
+
+MIT licensed, as the original. The original README follows.
+
+---
+
 # aioredis
 
 ---

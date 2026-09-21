@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 (aioredis-maintained)
+
+- Works on Python 3.11 to 3.14.
+- Includes the unreleased upstream changes made after 2.0.1.
+
 ## 2.0.1 - (2021-12-20)
 
 ### Features
