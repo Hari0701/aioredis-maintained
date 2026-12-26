@@ -23,4 +23,4 @@ jobs:
       # This test forks a running event loop and freezes on 3.12 and 3.13. It is
       # marked as an expected failure in the original suite.
       # Run from a copy, so the installed package is what gets tested
-      - run: mkdir run && cp -r tests run/ && cd run && python -m pytest -v --timeout=60 --timeout-method=thread -o asyncio_mode=strict tests ${{ (matrix.python == '3.12' || matrix.python == '3.13') && '--deselect tests/test_multiprocessing.py::TestMultiprocessing::test_aioredis_client' || '' }}
+      - run: mkdir run && cp -r tests run/ && cd run && python -m pytest -v --timeout=60 --timeout-method=thread -o asyncio_mode=strict tests ${{ (matrix.python == '3.12' || matrix.python == '3.13') && '-k "not test_aioredis_client"' || '' }}
