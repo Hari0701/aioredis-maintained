@@ -19,6 +19,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install . "pytest<8" "pytest-asyncio==0.16.0" mock hiredis
+      - run: pip install . "pytest<8" "pytest-asyncio==0.16.0" pytest-timeout mock hiredis
       # Run from a copy, so the installed package is what gets tested
-      - run: mkdir run && cp -r tests run/ && cd run && python -m pytest -q -o asyncio_mode=strict tests
+      - run: mkdir run && cp -r tests run/ && cd run && python -m pytest -q --timeout=60 --timeout-method=thread -o asyncio_mode=strict tests
